@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <!-- Import the component -->
     <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.js"></script>
     <script nomodule src="https://unpkg.com/@google/model-viewer/dist/model-viewer-legacy.js"></script>
@@ -13,7 +14,7 @@
     </style>
 </head>
 <body>
-<model-viewer src="assets/models/bike.glb" poster="assets/models/bike.png" shadow-intensity="1" ar ar-modes="webxr scene-viewer quick-look" camera-controls alt="A 3D model carousel">
+<model-viewer shadow-intensity="1" ar ar-modes="webxr scene-viewer quick-look" camera-controls alt="A 3D model carousel">
   
   <button slot="ar-button" id="ar-button">
     View in your space
@@ -28,27 +29,63 @@
   </button>
 
   <div class="slider">
-    <div class="slides">
-      <button class="slide selected" onclick="switchSrc(this, 'bike')" style="background-image: url('assets/models/bike.png');">
-
-      </button><button class="slide" onclick="switchSrc(this, 'bicycle')" style="background-image: url('assets/models/bicycle.png');">
-
-      </button><button class="slide" onclick="switchSrc(this, 'bmx')" style="background-image: url('assets/models/bmx.png');">
-   
-    </button></div>
+    <!-- Os botões são criados automaticamente a partir da configuração no script abaixo. -->
+    <div class="slides"></div>
   </div>
 </model-viewer>
 
 <script type="module">
+  // ========== INÍCIO DA ÁREA EDITÁVEL PELOS ALUNOS ==========
+  // Usa caminhos relativos (sem "/" inicial) e respeita maiúsculas/minúsculas.
+  const MODELS = [
+    {
+      // ✏️ ALUNO: Substitui pelo caminho do teu primeiro modelo 3D (.glb).
+      glb: "assets/models/bike.glb",
+      // ✏️ ALUNO: Substitui pelo caminho da imagem (.png) do primeiro modelo.
+      png: "assets/models/bike.png",
+    },
+    {
+      // ✏️ ALUNO: Substitui pelo caminho do teu segundo modelo 3D (.glb).
+      glb: "assets/models/bicycle.glb",
+      // ✏️ ALUNO: Substitui pelo caminho da imagem (.png) do segundo modelo.
+      png: "assets/models/bicycle.png",
+    },
+    {
+      // ✏️ ALUNO: Substitui pelo caminho do teu terceiro modelo 3D (.glb).
+      glb: "assets/models/bmx.glb",
+      // ✏️ ALUNO: Substitui pelo caminho da imagem (.png) do terceiro modelo.
+      png: "assets/models/bmx.png",
+    },
+  ];
+  // ========== FIM DA ÁREA EDITÁVEL PELOS ALUNOS ==========
+
+  // Não é necessário editar nada daqui para baixo.
   const modelViewer = document.querySelector("model-viewer");
+  const slides = document.querySelector(".slides");
+
+  const select = (index) => {
+    modelViewer.src = MODELS[index].glb;
+    modelViewer.poster = MODELS[index].png;
+    [...slides.children].forEach((button, i) => {
+      button.classList.toggle("selected", i === index);
+    });
+  };
+
+  MODELS.forEach((model, index) => {
+    const button = document.createElement("button");
+    button.className = "slide";
+    button.type = "button";
+    button.setAttribute("aria-label", "Modelo " + (index + 1));
+    button.style.backgroundImage = "url('" + model.png + "')";
+    button.addEventListener("click", () => select(index));
+    slides.appendChild(button);
+  });
+
+  select(0);
 
   window.switchSrc = (element, name) => {
-    const base = "assets/models/" + name;
-    modelViewer.src = base + '.glb';
-    modelViewer.poster = base + '.png';
-    const slides = document.querySelectorAll(".slide");
-    slides.forEach((element) => {element.classList.remove("selected");});
-    element.classList.add("selected");
+    const index = MODELS.findIndex((m) => m.glb.endsWith("/" + name + ".glb") || m.glb === name + ".glb");
+    if (index >= 0) select(index);
   };
 
   document.querySelector(".slider").addEventListener('beforexrselect', (ev) => {
@@ -67,25 +104,35 @@
     background-color: #eee;
     overflow-x: hidden;
     --poster-color: #eee;
+    --gap: clamp(8px, 2.5vw, 16px);
+    --edge: 16px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    /* 3 botões + 2 espaços cabem sempre na largura visível; limitado também pela altura (landscape). */
+    --size: min(120px, 24vh, calc((100vw - 2 * var(--edge) - 2 * var(--gap) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) / 3));
+    --slider-bottom: calc(var(--edge) + var(--safe-bottom));
+    --ar-bottom: calc(var(--slider-bottom) + var(--size) + clamp(12px, 3vh, 24px));
   }
 
   #ar-button {
     background-image: url(assets/ic_view_in_ar_new_googblue_48dp.png);
     background-repeat: no-repeat;
-    background-size: 40px 40px;
+    background-size: clamp(24px, 6vw, 36px) auto;
     background-position: 12px 50%;
     background-color: #fff;
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
     white-space: nowrap;
-    bottom: 132px;
-    padding: 0px 16px 0px 60px;
+    bottom: var(--ar-bottom);
+    box-sizing: border-box;
+    max-width: calc(100% - 2 * var(--edge));
+    min-height: 44px;
+    padding: 0 clamp(10px, 3vw, 16px) 0 clamp(44px, 10vw, 60px);
     font-family: Roboto Regular, Helvetica Neue, sans-serif;
-    font-size: 40px;
+    font-size: clamp(16px, 4.5vw, 24px);
     color:#4285f4;
-    height: 60px;
-    line-height: 36px;
+    height: clamp(44px, 8vh, 56px);
+    line-height: 1.2;
     border-radius: 10px;
     border: 1px solid #DADCE0;
   }
@@ -116,7 +163,7 @@
   model-viewer > #ar-prompt {
     position: absolute;
     left: 50%;
-    bottom: 175px;
+    bottom: calc(var(--ar-bottom) + 70px);
     animation: elongate 2s infinite ease-in-out alternate;
     display: none;
   }
@@ -133,7 +180,7 @@
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    bottom: 175px;
+    bottom: calc(var(--ar-bottom) + 70px);
     display: none;
   }
 
@@ -143,37 +190,36 @@
 
   .slider {
     width: 100%;
-    text-align: center;
-    overflow: hidden;
     position: absolute;
-    bottom: 16px;
+    bottom: var(--slider-bottom);
+    pointer-events: none;
   }
 
   .slides {
     display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    -webkit-overflow-scrolling: touch;
+    justify-content: center;
+    gap: var(--gap);
   }
 
   .slide {
-    scroll-snap-align: start;
-    flex-shrink: 0;
-    width: 100px;
-    height: 100px;
+    flex: 0 0 var(--size);
+    width: var(--size);
+    height: var(--size);
+    box-sizing: border-box;
+    padding: 0;
+    pointer-events: auto;
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
     background-color: #fff;
-    margin-right: 10px;
-    border-radius: 10px;
-    border: none;
-    display: flex;
+    border-radius: clamp(8px, 2vw, 12px);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+    cursor: pointer;
   }
 
   .slide.selected {
-    border: 2px solid #4285f4;
+    border-color: #4285f4;
   }
 
   .slide:focus {
